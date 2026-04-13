@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nutrition Tracker</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #0f0f0f;
+            color: #fff;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            padding: 20px 0;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        .header p {
+            color: #888;
+            font-size: 14px;
+            margin-top: 4px;
+        }
+
+        .calories-card {
+            background: #1a1a1a;
+            border-radius: 20px;
+            padding: 24px;
+            margin: 20px 0;
+            text-align: center;
+        }
+
+        .calories-number {
+            font-size: 48px;
+            font-weight: 700;
+            color: #4ade80;
+        }
+
+        .calories-label {
+            color: #888;
+            font-size: 14px;
+            margin-top: 4px;
+        }
+
+        .progress-bar {
+            background: #333;
+            border-radius: 10px;
+            height: 8px;
+            margin: 16px 0;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            background: #4ade80;
+            height: 100%;
+            border-radius: 10px;
+            transition: width 0.3s ease;
+        }
+
+        .stats-row {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 12px;
+        }
+
+        .stat { text-align: center; }
+
+        .stat-number {
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        .stat-label {
+            color: #888;
+            font-size: 12px;
+        }
+
+        .actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin: 20px 0;
+        }
+
+        .action-btn {
+            background: #1a1a1a;
+            border: none;
+            border-radius: 16px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: background 0.2s;
+            color: #fff;
+        }
+
+        .action-btn:hover { background: #222; }
+
+        .action-btn .icon {
+            font-size: 32px;
+            display: block;
+            margin-bottom: 8px;
+        }
+
+        .action-btn .label {
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .action-btn .sublabel {
+            font-size: 12px;
+            color: #888;
+            margin-top: 2px;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 100;
+            padding: 20px;
+        }
+
+        .modal.active {
+            display: flex;
+            align-items: flex-end;
+        }
+
+        .modal-content {
+            background: #1a1a1a;
+            border-radius: 24px 24px 0 0;
+            padding: 24px;
+            width: 100%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .modal-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+
+        .preview-img {
+            width: 100%;
+            border-radius: 12px;
+            margin-bottom: 16px;
+            display: none;
+        }
+
+        .btn {
+            background: #4ade80;
+            color: #000;
+            border: none;
+            border-radius: 12px;
+            padding: 14px;
+            width: 100%;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-bottom: 8px;
+        }
+
+        .btn-secondary {
+            background: #333;
+            color: #fff;
+        }
+
+        .ingredient-list { margin: 16px 0; }
+
+        .ingredient-item {
+            background: #222;
+            border-radius: 12px;
+            padding: 12px 16px;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .ingredient-item input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            accent-color: #4ade80;
+        }
+
+        .ingredient-info { flex: 1; }
+
+        .ingredient-name {
+            font-weight: 500;
+            font-size: 14px;
+        }
+
+        .ingredient-cal {
+            color: #888;
+            font-size: 12px;
+        }
+
+        .ingredient-amount {
+            background: #333;
+            border: none;
+            border-radius: 8px;
+            padding: 6px 10px;
+            color: #fff;
+            width: 70px;
+            font-size: 14px;
+            text-align: center;
+        }
+
+        .result-card {
+            background: #222;
+            border-radius: 16px;
+            padding: 20px;
+            margin: 16px 0;
+            text-align: center;
+        }
+
+        .result-calories {
+            font-size: 36px;
+            font-weight: 700;
+            color: #4ade80;
+        }
+
+        .input-group { margin-bottom: 16px; }
+
+        .input-group label {
+            display: block;
+            color: #888;
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+
+        .input-group input {
+            background: #222;
+            border: none;
+            border-radius: 12px;
+            padding: 14px;
+            width: 100%;
+            color: #fff;
+            font-size: 16px;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #888;
+        }
+
+        .loading .spinner {
+            font-size: 32px;
+            animation: spin 1s linear infinite;
+            display: block;
+            margin-bottom: 12px;
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #4ade80;
+            color: #000;
+            padding: 12px 24px;
+            border-radius: 100px;
+            font-weight: 600;
+            font-size: 14px;
+            z-index: 200;
+            display: none;
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            background: #333;
+            border: none;
+            border-radius: 50%;
+            width: 32px;
+            height: 32px;
+            color: #fff;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        .edit-field {
+            background: #333;
+            border: none;
+            border-radius: 8px;
+            padding: 8px 12px;
+            color: #fff;
+            font-size: 14px;
+            width: 100%;
+            margin-top: 8px;
+            text-align: center;
+        }
+
+        .calories-number.over-target { color: #f87171; }
+        .progress-fill.over-target { background: #f87171; }
+        .stat-number.over-target { color: #f87171; }
+
+        .cooking-btn {
+            background: #222;
+            border: 1px solid #333;
+            border-radius: 10px;
+            padding: 10px 8px;
+            color: #fff;
+            font-size: 13px;
+            cursor: pointer;
+            text-align: center;
+            transition: background 0.2s;
+            width: 100%;
+        }
+
+        .cooking-btn:hover { background: #333; }
+
+        .cooking-btn.selected {
+            background: #1a3a1a;
+            border-color: #4ade80;
+            color: #4ade80;
+        }
+
+        .memory-item {
+            background: #222;
+            border: 1px solid #333;
+            border-radius: 12px;
+            padding: 12px 16px;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .memory-item:hover { background: #2a2a2a; }
+
+        .memory-name {
+            font-weight: 500;
+            font-size: 14px;
+        }
+
+        .memory-cal {
+            color: #4ade80;
+            font-size: 13px;
+        }
+
+        .portions-text {
+            color: #888;
+            font-size: 12px;
+            margin-top: 6px;
+            line-height: 1.4;
+        }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <h1>🍽️ Nutrition Tracker</h1>
+    <p>{{ now }}</p>
+</div>
+
+<!-- Calories Card -->
+<div class="calories-card">
+    <div class="calories-number" id="todayCalories">{{ today_calories }}</div>
+    <div class="calories-label">calories today</div>
+    <div class="progress-bar">
+        <div class="progress-fill" id="progressFill"
+             style="width: {{ [((today_calories / target) * 100), 100] | min }}%"></div>
+    </div>
+    <div class="stats-row">
+        <div class="stat">
+            <div class="stat-number">{{ target }}</div>
+            <div class="stat-label">target</div>
+        </div>
+        <div class="stat">
+            <div class="stat-number" id="remaining">{{ remaining }}</div>
+            <div class="stat-label">remaining</div>
+        </div>
+    </div>
+    <div style="display:flex; justify-content:space-between; margin-top:20px;
+                background:#111; border-radius:12px; padding:12px;">
+        <div class="stat">
+            <div class="stat-number" id="totalProtein">{{ protein }}g</div>
+            <div class="stat-label">protein</div>
+        </div>
+        <div class="stat">
+            <div class="stat-number" id="totalCarbs">{{ carbs }}g</div>
+            <div class="stat-label">carbs</div>
+        </div>
+        <div class="stat">
+            <div class="stat-number" id="totalFat">{{ fat }}g</div>
+            <div class="stat-label">fat</div>
+        </div>
+    </div>
+</div>
+
+<!-- Action Buttons -->
+<div class="actions">
+    <button class="action-btn" onclick="openModal('mealModal')">
+        <span class="icon">📸</span>
+        <span class="label">Log Meal</span>
+        <span class="sublabel">Photo → AI analysis</span>
+    </button>
+    <button class="action-btn" onclick="openModal('weightModal')">
+        <span class="icon">⚖️</span>
+        <span class="label">Log Weight</span>
+        <span class="sublabel">Weekly check-in</span>
+    </button>
+    <button class="action-btn" onclick="openModal('groceryModal')">
+        <span class="icon">🛒</span>
+        <span class="label">Groceries</span>
+        <span class="sublabel">Update pantry</span>
+    </button>
+    <button class="action-btn" onclick="window.location.href='/pantry_view'">
+        <span class="icon">🥫</span>
+        <span class="label">Pantry</span>
+        <span class="sublabel">View inventory</span>
+    </button>
+</div>
+
+<!-- Log Meal Modal -->
+<div class="modal" id="mealModal">
+    <div class="modal-content">
+        <button class="close-btn" onclick="closeModal('mealModal')">✕</button>
+        <div class="modal-title">📸 Log Meal</div>
+
+        <!-- Step 1: Upload or quick log -->
+        <div id="mealStep1">
+
+            <!-- Meal Memory Section -->
+            <div id="mealMemorySection" style="margin-bottom:16px; display:none;">
+                <p style="color:#888; font-size:13px; margin-bottom:8px;">⚡ Quick log from recent meals:</p>
+                <div id="mealMemoryList"></div>
+                <div style="display:flex; align-items:center; gap:8px; margin:12px 0;">
+                    <div style="flex:1; height:1px; background:#333;"></div>
+                    <span style="color:#555; font-size:12px;">or take a new photo</span>
+                    <div style="flex:1; height:1px; background:#333;"></div>
+                </div>
+            </div>
+
+            <input type="file" id="mealPhoto" accept="image/*"
+                   onchange="previewMealPhoto(this)" style="display:none">
+            <div style="display:flex; flex-direction:column; gap:12px; margin-bottom:16px;">
+                <button class="btn" onclick="document.getElementById('mealPhoto').click()">
+                    📷 Take Photo
+                </button>
+                <button class="btn btn-secondary" onclick="document.getElementById('mealPhoto').click()">
+                    🖼️ Upload from Gallery
+                </button>
+            </div>
+            <img id="mealPreview" class="preview-img">
+            <button class="btn" onclick="analyzeMeal()" id="analyzeBtn" style="display:none">
+                Analyze with AI ✨
+            </button>
+        </div>
+
+        <!-- Step 2: Analysis result -->
+        <div id="mealStep2" style="display:none">
+            <div class="loading" id="mealLoading">
+                <span class="spinner">⏳</span>
+                <p>Claude is analyzing your meal...</p>
+            </div>
+            <div id="mealResult" style="display:none">
+
+                <!-- Result Card with portions -->
+                <div class="result-card">
+                    <div class="result-calories" id="estimatedCal">-</div>
+                    <div id="portionsText" class="portions-text"></div>
+                    <input type="text" id="dishName" class="edit-field"
+                           placeholder="Edit dish name if wrong"
+                           oninput="showRecalculate()">
+                    <button class="btn btn-secondary" id="recalcBtn"
+                            style="display:none; margin-top:8px"
+                            onclick="recalculate()">
+                        🔄 Recalculate calories
+                    </button>
+                </div>
+
+                <!-- Cooking Method Selector -->
+                <div id="cookingMethodDiv" style="margin-bottom:16px;">
+                    <p style="color:#888; font-size:13px; margin-bottom:8px;">
+                        🍳 How was this cooked? (adjusts calories)
+                    </p>
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                        <button class="cooking-btn" onclick="selectCooking(this, 'Air Fryer / No Oil')">🌬️ Air Fryer</button>
+                        <button class="cooking-btn" onclick="selectCooking(this, 'Deep Fried')">🛢️ Deep Fried</button>
+                        <button class="cooking-btn" onclick="selectCooking(this, 'Steamed')">💨 Steamed</button>
+                        <button class="cooking-btn" onclick="selectCooking(this, 'Boiled')">🫧 Boiled</button>
+                        <button class="cooking-btn" onclick="selectCooking(this, 'Pan fried with minimal oil')">🍳 Pan Fried</button>
+                        <button class="cooking-btn" onclick="selectCooking(this, 'Grilled or dry roasted')">🔥 Grilled</button>
+                        <button class="cooking-btn" onclick="selectCooking(this, 'Tadka with ghee')">🧈 Tadka/Ghee</button>
+                        <button class="cooking-btn" onclick="selectCooking(this, 'Baked')">♨️ Baked</button>
+                    </div>
+                    <div id="cookingNote" style="color:#4ade80; font-size:12px; margin-top:8px; display:none;"></div>
+                </div>
+
+                <p style="color:#888; font-size:14px; margin-bottom:12px">
+                    Select ingredients from your pantry for accurate calories:
+                </p>
+                <div class="ingredient-list" id="ingredientList"></div>
+                <button class="btn" onclick="logMeal()">Log Meal ✅</button>
+                <button class="btn btn-secondary" onclick="closeModal('mealModal')">Cancel</button>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<!-- Log Weight Modal -->
+<div class="modal" id="weightModal">
+    <div class="modal-content">
+        <button class="close-btn" onclick="closeModal('weightModal')">✕</button>
+        <div class="modal-title">⚖️ Log Weight</div>
+        <div class="input-group">
+            <label>Current weight (kg)</label>
+            <input type="number" id="currentWeight" placeholder="e.g. 72.5" step="0.1">
+        </div>
+        <div class="input-group">
+            <label>Goal weight (kg)</label>
+            <input type="number" id="goalWeight" placeholder="e.g. 60" step="0.1">
+        </div>
+        <button class="btn" onclick="logWeight()">Log Weight ✅</button>
+        <button class="btn btn-secondary" onclick="closeModal('weightModal')">Cancel</button>
+        <div id="weightResult" style="display:none; margin-top:16px">
+            <div class="result-card">
+                <div id="weightMessage" style="font-size:16px; font-weight:600"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Grocery Modal -->
+<div class="modal" id="groceryModal">
+    <div class="modal-content">
+        <button class="close-btn" onclick="closeModal('groceryModal')">✕</button>
+        <div class="modal-title">🛒 Log Groceries</div>
+        <input type="file" id="groceryPhoto" accept="image/*"
+               onchange="previewGroceryPhoto(this)" style="display:none">
+        <div style="display:flex; flex-direction:column; gap:12px; margin-bottom:16px;">
+            <button class="btn" onclick="document.getElementById('groceryPhoto').click()">
+                📷 Take Photo
+            </button>
+            <button class="btn btn-secondary" onclick="document.getElementById('groceryPhoto').click()">
+                🖼️ Upload from Gallery
+            </button>
+        </div>
+        <img id="groceryPreview" class="preview-img">
+        <button class="btn" id="groceryBtn" style="display:none" onclick="logGroceries()">
+            Analyze & Add to Pantry ✨
+        </button>
+        <div id="groceryResult"></div>
+    </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+    let analyzedMealData = null;
+    let mealMemory = JSON.parse(localStorage.getItem('mealMemory') || '[]');
+
+    function openModal(id) {
+        document.getElementById(id).classList.add('active');
+        if (id === 'mealModal') loadMealMemory();
+    }
+
+    function closeModal(id) {
+        document.getElementById(id).classList.remove('active');
+        if (id === 'mealModal') resetMealModal();
+    }
+
+    function resetMealModal() {
+        document.getElementById('mealStep1').style.display = 'block';
+        document.getElementById('mealStep2').style.display = 'none';
+        document.getElementById('mealPreview').style.display = 'none';
+        document.getElementById('analyzeBtn').style.display = 'none';
+        document.getElementById('mealLoading').style.display = 'block';
+        document.getElementById('mealResult').style.display = 'none';
+        document.getElementById('cookingNote').style.display = 'none';
+        document.getElementById('portionsText').textContent = '';
+        document.querySelectorAll('.cooking-btn').forEach(b => b.classList.remove('selected'));
+        analyzedMealData = null;
+    }
+
+    // ─── MEAL MEMORY ───────────────────────────────────────────────
+
+    function loadMealMemory() {
+        const section = document.getElementById('mealMemorySection');
+        const list = document.getElementById('mealMemoryList');
+        if (mealMemory.length === 0) {
+            section.style.display = 'none';
+            return;
+        }
+        section.style.display = 'block';
+        list.innerHTML = '';
+        const recent = mealMemory.slice(-5).reverse().filter(
+            (m, i, arr) => arr.findIndex(x => x.dish === m.dish) === i
+        ).slice(0, 3);
+
+        recent.forEach(meal => {
+            list.innerHTML += `
+                <div class="memory-item" onclick="quickLogMeal('${meal.dish}', ${meal.calories}, '${meal.meal_type}')">
+                    <div>
+                        <div class="memory-name">${meal.dish}</div>
+                        <div style="color:#888; font-size:12px;">${meal.meal_type}</div>
+                    </div>
+                    <div class="memory-cal">${meal.calories} cal</div>
+                </div>`;
+        });
+    }
+
+    async function quickLogMeal(dish, calories, mealType) {
+        showToast('Logging ' + dish + '...');
+        const response = await fetch('/log_meal', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                dish: dish,
+                meal_type: mealType,
+                selected_ingredients: [],
+                calories_estimate: calories,
+                protein_estimate: 0,
+                carbs_estimate: 0,
+                fat_estimate: 0,
+                likely_ingredients: '',
+            })
+        });
+        const result = await response.json();
+        showToast(result.message);
+        closeModal('mealModal');
+        const todayEl = document.getElementById('todayCalories');
+        todayEl.textContent = parseInt(todayEl.textContent) + result.calories;
+        updateCalorieColor();
+    }
+
+    function saveMealToMemory(dish, calories, meal_type) {
+        mealMemory.push({ dish, calories, meal_type, time: new Date().toISOString() });
+        if (mealMemory.length > 20) mealMemory = mealMemory.slice(-20);
+        localStorage.setItem('mealMemory', JSON.stringify(mealMemory));
+    }
+
+    // ─── PHOTO PREVIEW ─────────────────────────────────────────────
+
+    function previewMealPhoto(input) {
+        if (input.files && input.files[0]) {
+            const reader = new FileReader();
+            reader.onload = e => {
+                const preview = document.getElementById('mealPreview');
+                preview.src = e.target.result;
+                preview.style.display = 'block';
+                document.getElementById('analyzeBtn').style.display = 'block';
+            };
+            reader.readAsDataURL(input.files[0]);
+        }
+    }
+
+    function previewGroceryPhoto(input) {
+        if (input.files && input.files[0]) {
+            const reader = new FileReader();
+            reader.onload = e => {
+                const preview = document.getElementById('groceryPreview');
+                preview.src = e.target.result;
+                preview.style.display = 'block';
+                document.getElementById('groceryBtn').style.display = 'block';
+            };
+            reader.readAsDataURL(input.files[0]);
+        }
+    }
+
+    // ─── ANALYZE MEAL ──────────────────────────────────────────────
+
+    async function analyzeMeal() {
+        document.getElementById('mealStep1').style.display = 'none';
+        document.getElementById('mealStep2').style.display = 'block';
+
+        const formData = new FormData();
+        formData.append('photo', document.getElementById('mealPhoto').files[0]);
+
+        try {
+            const response = await fetch('/analyze_meal', {
+                method: 'POST',
+                body: formData
+            });
+            const data = await response.json();
+            analyzedMealData = data;
+
+            document.getElementById('mealLoading').style.display = 'none';
+            document.getElementById('mealResult').style.display = 'block';
+            document.getElementById('dishName').value = data.dish;
+            document.getElementById('estimatedCal').textContent = data.calories_estimate + ' cal';
+
+            // Show estimated portions
+            if (data.estimated_portions) {
+                document.getElementById('portionsText').textContent = '📏 ' + data.estimated_portions;
+            }
+
+            const list = document.getElementById('ingredientList');
+            list.innerHTML = '';
+
+            if (data.pantry_matches && data.pantry_matches.length > 0) {
+                data.pantry_matches.forEach((item, i) => {
+                    list.innerHTML += `
+                        <div class="ingredient-item">
+                            <input type="checkbox" id="ing_${i}" checked>
+                            <div class="ingredient-info">
+                                <div class="ingredient-name">${item.ingredient} (${item.brand})</div>
+                                <div class="ingredient-cal">${item.calories} cal per ${item.unit}</div>
+                            </div>
+                            <input type="number" class="ingredient-amount"
+                                   id="amt_${i}" placeholder="g/ml" value="100">
+                        </div>`;
+                });
+            } else {
+                list.innerHTML = '<p style="color:#888; font-size:14px">No pantry matches — using AI estimate</p>';
+            }
+        } catch (e) {
+            showToast('Error analyzing photo');
+        }
+    }
+
+    // ─── COOKING METHOD ────────────────────────────────────────────
+
+    async function selectCooking(btn, method) {
+        document.querySelectorAll('.cooking-btn').forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+        showToast('Adjusting for ' + method + '...');
+
+        const response = await fetch('/adjust_for_cooking', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                dish: analyzedMealData.dish,
+                cooking_method: method,
+                current_calories: analyzedMealData.calories_estimate
+            })
+        });
+
+        const result = await response.json();
+        document.getElementById('estimatedCal').textContent = result.calories + ' cal';
+        analyzedMealData.calories_estimate = result.calories;
+        analyzedMealData.protein_estimate = result.protein;
+        analyzedMealData.carbs_estimate = result.carbs;
+        analyzedMealData.fat_estimate = result.fat;
+
+        if (result.note) {
+            const noteEl = document.getElementById('cookingNote');
+            noteEl.textContent = '💡 ' + result.note;
+            noteEl.style.display = 'block';
+        }
+        showToast('✅ Calories adjusted!');
+    }
+
+    // ─── RECALCULATE ───────────────────────────────────────────────
+
+    function showRecalculate() {
+        const original = analyzedMealData ? analyzedMealData.dish : '';
+        const current = document.getElementById('dishName').value;
+        document.getElementById('recalcBtn').style.display =
+            current !== original ? 'block' : 'none';
+    }
+
+    async function recalculate() {
+        const dish = document.getElementById('dishName').value;
+        showToast('Recalculating...');
+
+        const response = await fetch('/recalculate', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ dish })
+        });
+
+        const result = await response.json();
+        document.getElementById('estimatedCal').textContent = result.calories + ' cal';
+        analyzedMealData.calories_estimate = result.calories;
+        analyzedMealData.protein_estimate = result.protein;
+        analyzedMealData.carbs_estimate = result.carbs;
+        analyzedMealData.fat_estimate = result.fat;
+        document.getElementById('recalcBtn').style.display = 'none';
+        showToast('✅ Recalculated!');
+    }
+
+    // ─── LOG MEAL ──────────────────────────────────────────────────
+
+    async function logMeal() {
+        const matches = analyzedMealData.pantry_matches || [];
+        const selected = [];
+
+        matches.forEach((item, i) => {
+            const checkbox = document.getElementById(`ing_${i}`);
+            const amount = document.getElementById(`amt_${i}`);
+            if (checkbox && checkbox.checked) {
+                selected.push({ ...item, amount: parseFloat(amount.value) || 100 });
+            }
+        });
+
+        const dishName = document.getElementById('dishName').value || analyzedMealData.dish;
+
+        const response = await fetch('/log_meal', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                dish: dishName,
+                meal_type: analyzedMealData.meal_type,
+                selected_ingredients: selected,
+                calories_estimate: analyzedMealData.calories_estimate,
+                protein_estimate: analyzedMealData.protein_estimate,
+                carbs_estimate: analyzedMealData.carbs_estimate,
+                fat_estimate: analyzedMealData.fat_estimate,
+                likely_ingredients: analyzedMealData.likely_ingredients,
+                image_data: analyzedMealData.image_data,
+                media_type: analyzedMealData.media_type
+            })
+        });
+
+        const result = await response.json();
+        saveMealToMemory(dishName, result.calories, analyzedMealData.meal_type);
+        showToast(result.message);
+        closeModal('mealModal');
+
+        const todayEl = document.getElementById('todayCalories');
+        todayEl.textContent = parseInt(todayEl.textContent) + result.calories;
+
+        const proteinEl = document.getElementById('totalProtein');
+        const carbsEl = document.getElementById('totalCarbs');
+        const fatEl = document.getElementById('totalFat');
+        proteinEl.textContent = (parseFloat(proteinEl.textContent) + result.protein).toFixed(1) + 'g';
+        carbsEl.textContent = (parseFloat(carbsEl.textContent) + result.carbs).toFixed(1) + 'g';
+        fatEl.textContent = (parseFloat(fatEl.textContent) + result.fat).toFixed(1) + 'g';
+
+        updateCalorieColor();
+    }
+
+    // ─── LOG WEIGHT ────────────────────────────────────────────────
+
+    async function logWeight() {
+        const weight = document.getElementById('currentWeight').value;
+        const goal = document.getElementById('goalWeight').value;
+
+        if (!weight || !goal) {
+            showToast('Please enter both values');
+            return;
+        }
+
+        const response = await fetch('/log_weight', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ weight, goal_weight: goal })
+        });
+
+        const result = await response.json();
+        document.getElementById('weightResult').style.display = 'block';
+        document.getElementById('weightMessage').textContent = result.message;
+    }
+
+    // ─── LOG GROCERIES ─────────────────────────────────────────────
+
+    async function logGroceries() {
+        const formData = new FormData();
+        formData.append('photo', document.getElementById('groceryPhoto').files[0]);
+
+        document.getElementById('groceryResult').innerHTML =
+            '<div class="loading"><span class="spinner">⏳</span><p>Analyzing groceries...</p></div>';
+
+        const response = await fetch('/analyze_groceries', {
+            method: 'POST',
+            body: formData
+        });
+
+        const result = await response.json();
+        document.getElementById('groceryResult').innerHTML =
+            `<div class="result-card"><div style="font-size:16px">${result.message}</div></div>`;
+    }
+
+    // ─── CALORIE COLOR ─────────────────────────────────────────────
+
+    function updateCalorieColor() {
+        const today = parseInt(document.getElementById('todayCalories').textContent);
+        const target = {{ target }};
+        const calEl = document.getElementById('todayCalories');
+        const fillEl = document.getElementById('progressFill');
+        const remainEl = document.getElementById('remaining');
+
+        if (today > target) {
+            calEl.classList.add('over-target');
+            fillEl.classList.add('over-target');
+            remainEl.classList.add('over-target');
+        } else {
+            calEl.classList.remove('over-target');
+            fillEl.classList.remove('over-target');
+            remainEl.classList.remove('over-target');
+        }
+    }
+
+    // ─── TOAST ─────────────────────────────────────────────────────
+
+    function showToast(message) {
+        const toast = document.getElementById('toast');
+        toast.textContent = message;
+        toast.style.display = 'block';
+        setTimeout(() => toast.style.display = 'none', 3000);
+    }
+
+    updateCalorieColor();
+
+</script>
+
+</body>
+</html>
