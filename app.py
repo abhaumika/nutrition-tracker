@@ -16,9 +16,13 @@ SCOPES = [
     'https://www.googleapis.com/auth/spreadsheets',
     'https://www.googleapis.com/auth/drive'
 ]
-creds = Credentials.from_service_account_file('credentials.json', scopes=SCOPES)
+
+import json
+google_creds = json.loads(os.environ.get('GOOGLE_CREDENTIALS', '{}'))
+creds = Credentials.from_service_account_info(google_creds, scopes=SCOPES)
+
 client = gspread.authorize(creds)
-SHEET_ID = '1WKEHbXRNVnJnD5s6x1MMpVaChO4moty2wAFH5ZkTPPM'
+SHEET_ID = os.environ.get('SHEET_ID','1WKEHbXRNVnJnD5s6x1MMpVaChO4moty2wAFH5ZkTPPM')
 spreadsheet = client.open_by_key(SHEET_ID)
 food_worksheet = spreadsheet.worksheet('Food log')
 pantry_worksheet = spreadsheet.worksheet('Pantry')
